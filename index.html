@@ -1203,6 +1203,7 @@
             <option value="new">ຍັງບໍ່ໄດ້ພິມ</option>
             <option value="sel">ທີ່ເລືອກ</option>
             <option value="imp">ນຳເຂົ້າລ່າສຸດ</option>
+            <option value="free">⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)</option>
           </select>
           <span class="btn" onclick="llSelectFiltered()">☑️ ເລືອກທັງໝົດທີ່ກອງຢູ່</span>
           <span class="btn" onclick="llClearSel()">⬜ ລ້າງຕິກທັງໝົດ</span>
@@ -2241,7 +2242,8 @@ async function liveSetCurrent(productId){
 // v2.99 (Tar 2026-11-26, ແກ້ລາຄາໃນໜ້າປ້າຍ Live ແລ້ວ ໜ້າ ສິນຄ້າໄລ້ສົດ ລາຄາບໍ່ປ່ຽນ): ຖັນລາຄາໃນໜ້າ ສິນຄ້າໄລ້ສົດ ສະແດງລາຄາຕາມປ້າຍ Live (ລາຄາທີ່ແກ້ໃນໜ້າປ້າຍ ຫຼື ລາຄາຂາຍ 2 ຖ້າບໍ່ໄດ້ແກ້) ແທນລາຄາ POS; ຖ້າຕ່າງຈາກລາຄາ POS ສະແດງລາຄາ POS ເປັນຕົວນ້ອຍລຸ່ມ. ລາຄາຂາຍຈິງຂອງ CF ຍັງມາຈາກ POS.
 // v3.00 (Tar 2026-11-26, ໄລ້ສົດໃຊ້ລາຄາປ້າຍ Live ແລະ POS ຫນ້າຮ້ານໃຊ້ລາຄາ POS): ລະບົບ CF ໃນຖານຂໍ້ມູນ (cf_create_item / cf_session_products ຜ່ານ cf_live_price) ໃຊ້ລາຄາປ້າຍ Live (ແກ້ເອງ ຫຼື ລາຄາຂາຍ 2); ລາຄາປ້າຍຕ່ຳກວ່າ 1,000 ຖືວ່າພິມຜິດ ບໍ່ໃຊ້ (ໃຊ້ລາຄາຂາຍ 2 ແທນ). ໜ້າ ສິນຄ້າໄລ້ສົດ ສະແດງຕາມກົດດຽວກັນ. ລາຄາຂາຍຫນ້າຮ້ານ POS ບໍ່ປ່ຽນ.
 // v3.01 (Tar 2026-11-26, ແກ້ລາຄາ/ຈຳນວນໃນໜ້າປ້າຍ Live ແລ້ວບໍ່ມີຫຍັງບອກວ່າສຳເລັດ): ບັນທຶກສຳເລັດແລ້ວ ມີແຖບສີຂຽວມຸມລຸ່ມ (ເຊັ່ນ ✅ A287 ລາຄາ 99,000 ບັນທຶກແລ້ວ) + ຊ່ອງທີ່ແກ້ກະພິບສີຂຽວ; ຖ້າລາຄາຕ່ຳກວ່າ 1,000 ຂຶ້ນແຖບສີສົ້ມເຕືອນວ່າ CF ຈະບໍ່ໃຊ້ລາຄານີ້; ຖ້າບັນທຶກບໍ່ໄດ້ ຂຶ້ນແຖບສີແດງ.
-const APP_VERSION = 'v3.01';
+// v3.02 (Tar 2026-12-11, "ໃນໜ້າ POS ໃຫ້ເບິ່ງໄດ້ວ່າສິນຄ້າໃນປ້າຍ Live ອັນໃດຢູ່ນອກ POS ເພື່ອໃຫ້ພະນັກງານເອົາເຂົ້າ ແລະແກ້ໄຂ"): ໜ້າ "ປ້າຍ Live" — (1) ຕົວກອງໃໝ່ "⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)" ພ້ອມບອກຈຳນວນ (ຍັງບອກຈຳນວນໃນແຖວສະຫຼຸບ). (2) ແຖວນອກ POS ມີປຸ່ມ "🔗 ເຊື່ອມກັບສິນຄ້າ POS": ເປີດກ່ອງຄົ້ນຫາ (ວ່າງ = ສະແດງສິນຄ້າທີ່ຊື່ຄ້າຍກັນ, ຫຼືພິມຊື່/ບາໂຄດ) ແລ້ວກົດ "🔗 ເຊື່ອມ" (ມີ confirm). ເຊື່ອມແລ້ວແຖວນັ້ນເປັນສິນຄ້າ POS ປົກກະຕິ (ລະຫັດ ແລະ ລາຄາໃນປ້າຍຄືເກົ່າ) ແລະຖືກບັນທຶກໃນ activity log (live_label_link). ສິນຄ້າທີ່ມີປ້າຍແລ້ວຈະບໍ່ໂຊ໌ (ໜຶ່ງສິນຄ້າ = ໜຶ່ງປ້າຍ). ບໍ່ແຕະການພິມ/ການຂາຍ/ການນຳເຂົ້າ. ໄປກົດ "🔄 ດຶງສິນຄ້າທີ່ມີສະຕັອກກັບຄືນ" ໃນ Marketing Studio ເພື່ອໃຫ້ລະຫັດຂຶ້ນ Live.
+const APP_VERSION = 'v3.02';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -7556,6 +7558,7 @@ function llFilteredRows(){
     if (f === 'new' && r.printedAt) return false;
     if (f === 'sel' && !LL.sel.has(r.id)) return false;
     if (f === 'imp' && !LL.impIds.has(r.id)) return false;
+    if (f === 'free' && r.productId) return false; // v3.02
     if (!q) return true;
     const p = llProduct(r);
     return bcNorm(r.code).includes(q) || (qk && codeKey(r.code).includes(qk)) || (p && (bcNorm(p.name).includes(q) || bcNorm(p.barcode).includes(q)));
@@ -7572,7 +7575,10 @@ function llRender(){
   s('llSelCount').textContent = LL.sel.size ? `(${LL.sel.size})` : '';
   s('llImpCount').textContent = LL.impIds.size ? `(${LL.impIds.size})` : '';
   s('llImpBtn').style.display = LL.impIds.size ? '' : 'none';
-  s('llSummary').textContent = `ທັງໝົດ ${LL.rows.length} ແຖວ · ຍັງບໍ່ໄດ້ພິມ ${newCount} · ເລືອກ ${LL.sel.size}` + (rows.length !== LL.rows.length ? ` · ກົງເງື່ອນໄຂ ${rows.length}` : '');
+  const freeCount = LL.rows.filter(r => !r.productId).length; // v3.02
+  const freeOpt = document.querySelector('#ll-filter option[value="free"]');
+  if (freeOpt) freeOpt.textContent = '⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)' + (freeCount ? ` (${freeCount})` : '');
+  s('llSummary').textContent = `ທັງໝົດ ${LL.rows.length} ແຖວ · ຍັງບໍ່ໄດ້ພິມ ${newCount} · ເລືອກ ${LL.sel.size}` + (freeCount ? ` · ນອກ POS ${freeCount}` : '') + (rows.length !== LL.rows.length ? ` · ກົງເງື່ອນໄຂ ${rows.length}` : '');
   const pages = Math.max(1, Math.ceil(rows.length / LL.pageSize));
   LL.page = Math.min(LL.page, pages);
   const slice = rows.slice((LL.page - 1) * LL.pageSize, LL.page * LL.pageSize);
@@ -7597,13 +7603,62 @@ function llRender(){
       return `<tr style="border-bottom:1px solid var(--border)">
         <td style="padding:4px"><input type="checkbox" ${LL.sel.has(r.id) ? 'checked' : ''} onchange="llToggleSel('${r.id}', this.checked)"></td>
         <td style="padding:4px"><input type="text" value="${escAttr(r.code)}" style="width:80px;font-weight:700" onchange="llEdit('${r.id}','code',this.value)"></td>
-        <td style="padding:4px">${r.productId ? name : `<input type="text" value="${escAttr(r.name)}" style="width:100%;min-width:160px" onchange="llEdit('${r.id}','name',this.value)">`}<br><span style="font-size:13px;color:var(--text-muted)">${r.productId ? (p ? posEsc(p.barcode) : '') : '<span class="badge warn">ນອກ POS</span>'}</span></td>
+        <td style="padding:4px">${r.productId ? name : `<input type="text" value="${escAttr(r.name)}" style="width:100%;min-width:160px" onchange="llEdit('${r.id}','name',this.value)">`}<br><span style="font-size:13px;color:var(--text-muted)">${r.productId ? (p ? posEsc(p.barcode) : '') : `<span class="badge warn">ນອກ POS</span> <span class="btn" style="padding:2px 8px;margin-left:4px" onclick="llLinkOpen('${r.id}')">🔗 ເຊື່ອມກັບສິນຄ້າ POS</span>`}</span></td>
         <td style="padding:4px"><input type="text" inputmode="numeric" value="${r.price == null ? '' : r.price}" placeholder="${escAttr(ph)}" style="width:110px" onchange="llEdit('${r.id}','price',this.value)"></td>
         <td style="padding:4px"><input type="text" inputmode="numeric" value="${r.qty}" style="width:56px;text-align:center" onchange="llEdit('${r.id}','qty',this.value)"></td>
         <td style="padding:4px">${r.printedAt ? '<span class="badge ok">ພິມແລ້ວ</span>' : '<span class="badge warn">ໃໝ່</span>'}</td>
-        <td style="padding:4px"><span class="btn" style="padding:2px 8px" onclick="llDelete('${r.id}')">✕</span></td></tr>`;
+        <td style="padding:4px"><span class="btn" style="padding:2px 8px" onclick="llDelete('${r.id}')">✕</span></td></tr>` + (LL.linkFor === r.id && !r.productId ? llLinkPanelHtml(r) : '');
     }).join('') + '</tbody></table>';
   s('llPager').innerHTML = llPagerHtml(LL.page, pages);
+}
+/* v3.02: ເຊື່ອມແຖວ "ນອກ POS" ກັບສິນຄ້າໃນ POS */
+LL.linkFor = null; LL.linkQ = '';
+function llBigrams(v){ const t = bcNorm(v).replace(/\s+/g, ''); const a = []; for (let i = 0; i < t.length - 1; i++) a.push(t.slice(i, i + 2)); return a; }
+function llSim(a, b){
+  const A = llBigrams(a), B = llBigrams(b); if (!A.length || !B.length) return 0;
+  const m = new Map(); A.forEach(x => m.set(x, (m.get(x) || 0) + 1));
+  let hit = 0; B.forEach(x => { const c = m.get(x) || 0; if (c > 0){ hit++; m.set(x, c - 1); } });
+  return 2 * hit / (A.length + B.length);
+}
+function llLinkCandidates(r, q){
+  const used = new Set(LL.rows.filter(x => x.productId).map(x => x.productId));
+  const qn = bcNorm(q || ''), qk = codeKey(qn);
+  let list = PRODUCTS.filter(p => !used.has(p.id));
+  if (qn) return list.filter(p => bcNorm(p.name).includes(qn) || bcNorm(p.barcode).includes(qn) || codeKey(p.name).includes(qk)).slice(0, 10);
+  return list.map(p => ({ p, sc: llSim(r.name, p.name) })).filter(x => x.sc >= 0.35).sort((a, b) => b.sc - a.sc).slice(0, 6).map(x => x.p);
+}
+function llLinkResultsHtml(r){
+  const list = llLinkCandidates(r, LL.linkQ);
+  if (!list.length) return `<div style="color:var(--text-muted)">${LL.linkQ ? 'ບໍ່ພົບສິນຄ້າ' : 'ບໍ່ພົບສິນຄ້າທີ່ຊື່ຄ້າຍກັນ — ພິມຊື່ ຫຼື ບາໂຄດ ເພື່ອຄົ້ນຫາ'}</div>`;
+  return list.map(p => `<div style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)"><div style="flex:1"><b>${posEsc(p.name)}</b><br><span style="font-size:13px;color:var(--text-muted)">${posEsc(p.barcode)} · ສະຕັອກ ${fmt(p.stock)}</span></div><span class="btn primary" style="padding:4px 10px" onclick="llLinkDo('${r.id}','${p.id}')">🔗 ເຊື່ອມ</span></div>`).join('');
+}
+function llLinkPanelHtml(r){
+  return `<tr style="background:#fff8e6"><td></td><td colspan="6" style="padding:8px">
+    <div style="font-weight:600;margin-bottom:6px">🔗 ເລືອກສິນຄ້າໃນ POS ທີ່ຄືກັບ "${posEsc(r.name)}"</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" id="ll-link-q" value="${escAttr(LL.linkQ)}" placeholder="ພິມຊື່ ຫຼື ບາໂຄດ ເພື່ອຄົ້ນຫາ (ວ່າງ = ສິນຄ້າທີ່ຊື່ຄ້າຍກັນ)" style="flex:1;height:36px;border:1px solid var(--border);border-radius:var(--radius);padding:0 8px" oninput="llLinkSearch(this.value)"><span class="btn" onclick="llLinkClose()">✖ ປິດ</span></div>
+    <div id="ll-link-res">${llLinkResultsHtml(r)}</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-top:4px">ຖ້າບໍ່ມີສິນຄ້າໃນ POS ໃຫ້ສ້າງສິນຄ້າໃນ POS ກ່ອນ ແລ້ວກັບມາເຊື່ອມ.</div></td></tr>`;
+}
+function llLinkOpen(id){ LL.linkFor = LL.linkFor === id ? null : id; LL.linkQ = ''; llRender(); }
+function llLinkClose(){ LL.linkFor = null; LL.linkQ = ''; llRender(); }
+function llLinkSearch(v){
+  LL.linkQ = v;
+  const r = LL.rows.find(x => x.id === LL.linkFor), el = document.getElementById('ll-link-res');
+  if (r && el) el.innerHTML = llLinkResultsHtml(r);
+}
+async function llLinkDo(id, pid){
+  const r = LL.rows.find(x => x.id === id), p = PRODUCTS.find(x => x.id === pid);
+  if (!r || !p) return;
+  if (r.productId){ showToast('ແຖວນີ້ເຊື່ອມແລ້ວ'); return; }
+  const ex = LL.rows.find(x => x.productId === pid);
+  if (ex){ showToast(`⚠️ ສິນຄ້ານີ້ມີໃນລາຍການປ້າຍແລ້ວ (ລະຫັດ ${ex.code})`); return; }
+  if (!confirm(`ເຊື່ອມປ້າຍ ${r.code} "${r.name}"\nກັບສິນຄ້າໃນ POS:\n${p.name} (${p.barcode})\n\nລະຫັດ ແລະ ລາຄາໃນປ້າຍຄືເກົ່າ. ຕົກລົງບໍ?`)) return;
+  const { error } = await sb.from('pos_live_labels').update({ product_id: pid, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error){ llSavedToast('⚠️ ເຊື່ອມບໍ່ສຳເລັດ: ' + (error.message || ''), 'err'); return; }
+  logActivity('live_label_link', { code: r.code, name: r.name, product_id: pid, price: r.price == null ? null : r.price });
+  r.productId = pid; LL.linkFor = null; LL.linkQ = '';
+  llRender();
+  llSavedToast(`✅ ເຊື່ອມ ${r.code} ກັບ "${p.name}" ແລ້ວ — ໄປກົດ "🔄 ດຶງສິນຄ້າທີ່ມີສະຕັອກກັບຄືນ" ໃນ Marketing Studio ເພື່ອໃຫ້ຂຶ້ນ Live`);
 }
 function llPagerHtml(cur, pages, fn){
   fn = fn || 'llGoPage';

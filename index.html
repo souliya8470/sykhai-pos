@@ -220,6 +220,28 @@
   .bill-detail-tbl th, .bill-detail-tbl td{word-break:break-word}
   .bill-detail-tbl th:nth-child(n+2), .bill-detail-tbl td:nth-child(n+2){text-align:right;white-space:nowrap}
   .bill-detail-tbl tbody tr:nth-child(even){background:rgba(0,0,0,.035)}
+  /* v3.04: ສີຫົວບິນ + ເສັ້ນແນວຕັ້ງທຸກຖັນ */
+  .bill-table-head{background:#2e6b3a;color:#fff;border-color:#2e6b3a}
+  .bill-table-head > div{border-right:1px solid rgba(255,255,255,.45)}
+  .bill-table-head > div:last-child{border-right:none}
+  .bill-card{border:1px solid #7fa886;margin-bottom:14px}
+  .bill-card-head{background:#d6ead6}
+  .bill-card-head:hover{background:#c2e0c4}
+  .bc-col{border-right:1px solid #8fb095}
+  .bc-col:last-child{border-right:none}
+  .bill-card-detail{background:var(--panel);border-top:1px solid #7fa886}
+  .bill-detail-tbl{border-collapse:collapse;border:1px solid #9db8a2}
+  .bill-detail-tbl th, .bill-detail-tbl td{border:1px solid #b9cdbd}
+  .bill-detail-tbl thead th{background:#e9f3ea}
+  [data-theme="dark"] .bill-table-head{background:#244a2c;border-color:#244a2c}
+  [data-theme="dark"] .bill-card{border-color:#4d7a56}
+  [data-theme="dark"] .bill-card-head{background:#22402a}
+  [data-theme="dark"] .bill-card-head:hover{background:#2b5035}
+  [data-theme="dark"] .bc-col{border-right-color:#4d7a56}
+  [data-theme="dark"] .bill-card-detail{border-top-color:#4d7a56}
+  [data-theme="dark"] .bill-detail-tbl{border-color:#4d7a56}
+  [data-theme="dark"] .bill-detail-tbl th, [data-theme="dark"] .bill-detail-tbl td{border-color:#3d5f45}
+  [data-theme="dark"] .bill-detail-tbl thead th{background:#223a29}
   body.no-cost .cost-only{display:none !important}
   .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
   .metric{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
@@ -2249,7 +2271,8 @@ async function liveSetCurrent(productId){
 // v3.01 (Tar 2026-11-26, ແກ້ລາຄາ/ຈຳນວນໃນໜ້າປ້າຍ Live ແລ້ວບໍ່ມີຫຍັງບອກວ່າສຳເລັດ): ບັນທຶກສຳເລັດແລ້ວ ມີແຖບສີຂຽວມຸມລຸ່ມ (ເຊັ່ນ ✅ A287 ລາຄາ 99,000 ບັນທຶກແລ້ວ) + ຊ່ອງທີ່ແກ້ກະພິບສີຂຽວ; ຖ້າລາຄາຕ່ຳກວ່າ 1,000 ຂຶ້ນແຖບສີສົ້ມເຕືອນວ່າ CF ຈະບໍ່ໃຊ້ລາຄານີ້; ຖ້າບັນທຶກບໍ່ໄດ້ ຂຶ້ນແຖບສີແດງ.
 // v3.02 (Tar 2026-12-11, "ໃນໜ້າ POS ໃຫ້ເບິ່ງໄດ້ວ່າສິນຄ້າໃນປ້າຍ Live ອັນໃດຢູ່ນອກ POS ເພື່ອໃຫ້ພະນັກງານເອົາເຂົ້າ ແລະແກ້ໄຂ"): ໜ້າ "ປ້າຍ Live" — (1) ຕົວກອງໃໝ່ "⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)" ພ້ອມບອກຈຳນວນ (ຍັງບອກຈຳນວນໃນແຖວສະຫຼຸບ). (2) ແຖວນອກ POS ມີປຸ່ມ "🔗 ເຊື່ອມກັບສິນຄ້າ POS": ເປີດກ່ອງຄົ້ນຫາ (ວ່າງ = ສະແດງສິນຄ້າທີ່ຊື່ຄ້າຍກັນ, ຫຼືພິມຊື່/ບາໂຄດ) ແລ້ວກົດ "🔗 ເຊື່ອມ" (ມີ confirm). ເຊື່ອມແລ້ວແຖວນັ້ນເປັນສິນຄ້າ POS ປົກກະຕິ (ລະຫັດ ແລະ ລາຄາໃນປ້າຍຄືເກົ່າ) ແລະຖືກບັນທຶກໃນ activity log (live_label_link). ສິນຄ້າທີ່ມີປ້າຍແລ້ວຈະບໍ່ໂຊ໌ (ໜຶ່ງສິນຄ້າ = ໜຶ່ງປ້າຍ). ບໍ່ແຕະການພິມ/ການຂາຍ/ການນຳເຂົ້າ. ໄປກົດ "🔄 ດຶງສິນຄ້າທີ່ມີສະຕັອກກັບຄືນ" ໃນ Marketing Studio ເພື່ອໃຫ້ລະຫັດຂຶ້ນ Live.
 // v3.03 (Tar 2026-12-30, ເບິ່ງລາຍງານແບບ ສະແດງລາຍລະອຽດທັງໝົດ ຍາກ ເພາະຕາຕະລາງສິນຄ້າໃນແຕ່ລະບິນກວ້າງບໍ່ເທົ່າກັນ ຖັນຈຳນວນ/ລາຄາ/ລວມບໍ່ຢູ່ແຖວດຽວກັນ): ຕາຕະລາງລາຍການສິນຄ້າໃນບິນໃຊ້ຖັນຄວາມກວ້າງຄົງທີ່ (ຈຳນວນ 80, ລາຄາ 130, ລວມ 140 px) ທຸກບິນຕົງກັນ, ຕົວເລກຊິດຂວາ, ຈຳກັດຄວາມກວ້າງ 860 px ແລະມີສີສະຫຼັບແຖວ. ບໍ່ແກ້ຂໍ້ມູນ.
-const APP_VERSION = 'v3.03';
+// v3.04 (Tar 2026-12-30, ຍັງເບິ່ງຍາກເມື່ອທຽບກັບໂປຣແກຣມອື່ນ — ໃຫ້ໃສ່ສີຫົວຂອງແຕ່ລະບິນ ແລະ ເພີ່ມເສັ້ນແນວຕັ້ງທັງໝົດ): ແຖວຫົວບິນພື້ນສີຂຽວອ່ອນ + ເສັ້ນຂອບຊັດ, ຫົວຕາຕະລາງສີຂຽວເຂັ້ມຕົວອັກສອນຂາວ, ເສັ້ນແນວຕັ້ງທຸກຖັນທັງແຖວຫົວບິນ/ຫົວຕາຕະລາງ/ຕາຕະລາງສິນຄ້າໃນບິນ, ຊ່ອງຫ່າງລະຫວ່າງບິນກວ້າງຂຶ້ນ; ມີ dark mode. ປ່ຽນແຕ່ CSS ບໍ່ແກ້ຂໍ້ມູນ.
+const APP_VERSION = 'v3.04';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];

@@ -215,6 +215,11 @@
   .bc-label{display:none}
   .bill-card-detail{padding:12px 16px;border-top:1px dashed var(--border-strong)}
   .bill-card-detail table{font-size:15px}
+  .bill-detail-tbl{table-layout:fixed;width:100%;max-width:860px;min-width:0;margin:0}
+  .bill-detail-tbl col.c-qty{width:80px} .bill-detail-tbl col.c-price{width:130px} .bill-detail-tbl col.c-total{width:140px}
+  .bill-detail-tbl th, .bill-detail-tbl td{word-break:break-word}
+  .bill-detail-tbl th:nth-child(n+2), .bill-detail-tbl td:nth-child(n+2){text-align:right;white-space:nowrap}
+  .bill-detail-tbl tbody tr:nth-child(even){background:rgba(0,0,0,.035)}
   body.no-cost .cost-only{display:none !important}
   .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
   .metric{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
@@ -2243,7 +2248,8 @@ async function liveSetCurrent(productId){
 // v3.00 (Tar 2026-11-26, ໄລ້ສົດໃຊ້ລາຄາປ້າຍ Live ແລະ POS ຫນ້າຮ້ານໃຊ້ລາຄາ POS): ລະບົບ CF ໃນຖານຂໍ້ມູນ (cf_create_item / cf_session_products ຜ່ານ cf_live_price) ໃຊ້ລາຄາປ້າຍ Live (ແກ້ເອງ ຫຼື ລາຄາຂາຍ 2); ລາຄາປ້າຍຕ່ຳກວ່າ 1,000 ຖືວ່າພິມຜິດ ບໍ່ໃຊ້ (ໃຊ້ລາຄາຂາຍ 2 ແທນ). ໜ້າ ສິນຄ້າໄລ້ສົດ ສະແດງຕາມກົດດຽວກັນ. ລາຄາຂາຍຫນ້າຮ້ານ POS ບໍ່ປ່ຽນ.
 // v3.01 (Tar 2026-11-26, ແກ້ລາຄາ/ຈຳນວນໃນໜ້າປ້າຍ Live ແລ້ວບໍ່ມີຫຍັງບອກວ່າສຳເລັດ): ບັນທຶກສຳເລັດແລ້ວ ມີແຖບສີຂຽວມຸມລຸ່ມ (ເຊັ່ນ ✅ A287 ລາຄາ 99,000 ບັນທຶກແລ້ວ) + ຊ່ອງທີ່ແກ້ກະພິບສີຂຽວ; ຖ້າລາຄາຕ່ຳກວ່າ 1,000 ຂຶ້ນແຖບສີສົ້ມເຕືອນວ່າ CF ຈະບໍ່ໃຊ້ລາຄານີ້; ຖ້າບັນທຶກບໍ່ໄດ້ ຂຶ້ນແຖບສີແດງ.
 // v3.02 (Tar 2026-12-11, "ໃນໜ້າ POS ໃຫ້ເບິ່ງໄດ້ວ່າສິນຄ້າໃນປ້າຍ Live ອັນໃດຢູ່ນອກ POS ເພື່ອໃຫ້ພະນັກງານເອົາເຂົ້າ ແລະແກ້ໄຂ"): ໜ້າ "ປ້າຍ Live" — (1) ຕົວກອງໃໝ່ "⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)" ພ້ອມບອກຈຳນວນ (ຍັງບອກຈຳນວນໃນແຖວສະຫຼຸບ). (2) ແຖວນອກ POS ມີປຸ່ມ "🔗 ເຊື່ອມກັບສິນຄ້າ POS": ເປີດກ່ອງຄົ້ນຫາ (ວ່າງ = ສະແດງສິນຄ້າທີ່ຊື່ຄ້າຍກັນ, ຫຼືພິມຊື່/ບາໂຄດ) ແລ້ວກົດ "🔗 ເຊື່ອມ" (ມີ confirm). ເຊື່ອມແລ້ວແຖວນັ້ນເປັນສິນຄ້າ POS ປົກກະຕິ (ລະຫັດ ແລະ ລາຄາໃນປ້າຍຄືເກົ່າ) ແລະຖືກບັນທຶກໃນ activity log (live_label_link). ສິນຄ້າທີ່ມີປ້າຍແລ້ວຈະບໍ່ໂຊ໌ (ໜຶ່ງສິນຄ້າ = ໜຶ່ງປ້າຍ). ບໍ່ແຕະການພິມ/ການຂາຍ/ການນຳເຂົ້າ. ໄປກົດ "🔄 ດຶງສິນຄ້າທີ່ມີສະຕັອກກັບຄືນ" ໃນ Marketing Studio ເພື່ອໃຫ້ລະຫັດຂຶ້ນ Live.
-const APP_VERSION = 'v3.02';
+// v3.03 (Tar 2026-12-30, ເບິ່ງລາຍງານແບບ ສະແດງລາຍລະອຽດທັງໝົດ ຍາກ ເພາະຕາຕະລາງສິນຄ້າໃນແຕ່ລະບິນກວ້າງບໍ່ເທົ່າກັນ ຖັນຈຳນວນ/ລາຄາ/ລວມບໍ່ຢູ່ແຖວດຽວກັນ): ຕາຕະລາງລາຍການສິນຄ້າໃນບິນໃຊ້ຖັນຄວາມກວ້າງຄົງທີ່ (ຈຳນວນ 80, ລາຄາ 130, ລວມ 140 px) ທຸກບິນຕົງກັນ, ຕົວເລກຊິດຂວາ, ຈຳກັດຄວາມກວ້າງ 860 px ແລະມີສີສະຫຼັບແຖວ. ບໍ່ແກ້ຂໍ້ມູນ.
+const APP_VERSION = 'v3.03';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -8162,7 +8168,7 @@ async function renderBillDetailContent(versionId, scope){
   if (!content) return;
   const items = await getBillItemsDetail(versionId);
   content.innerHTML = items.length ? `
-    <table style="min-width:0"><thead><tr><th>ສິນຄ້າ</th><th>ຈຳນວນ</th><th>ລາຄາ/ໜ່ວຍ</th><th>ລວມ</th></tr></thead>
+    <table class="bill-detail-tbl"><colgroup><col><col class="c-qty"><col class="c-price"><col class="c-total"></colgroup><thead><tr><th>ສິນຄ້າ</th><th>ຈຳນວນ</th><th>ລາຄາ/ໜ່ວຍ</th><th>ລວມ</th></tr></thead>
     <tbody>${items.map(i => `<tr>
       <td>${i.name}</td><td>${i.qty}</td>
       <td>${i.currency==='baht'?'฿':''}${fmt(i.price)}</td>

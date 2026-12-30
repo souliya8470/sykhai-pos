@@ -2272,7 +2272,8 @@ async function liveSetCurrent(productId){
 // v3.02 (Tar 2026-12-11, "ໃນໜ້າ POS ໃຫ້ເບິ່ງໄດ້ວ່າສິນຄ້າໃນປ້າຍ Live ອັນໃດຢູ່ນອກ POS ເພື່ອໃຫ້ພະນັກງານເອົາເຂົ້າ ແລະແກ້ໄຂ"): ໜ້າ "ປ້າຍ Live" — (1) ຕົວກອງໃໝ່ "⚠️ ນອກ POS (ຍັງບໍ່ເຊື່ອມ)" ພ້ອມບອກຈຳນວນ (ຍັງບອກຈຳນວນໃນແຖວສະຫຼຸບ). (2) ແຖວນອກ POS ມີປຸ່ມ "🔗 ເຊື່ອມກັບສິນຄ້າ POS": ເປີດກ່ອງຄົ້ນຫາ (ວ່າງ = ສະແດງສິນຄ້າທີ່ຊື່ຄ້າຍກັນ, ຫຼືພິມຊື່/ບາໂຄດ) ແລ້ວກົດ "🔗 ເຊື່ອມ" (ມີ confirm). ເຊື່ອມແລ້ວແຖວນັ້ນເປັນສິນຄ້າ POS ປົກກະຕິ (ລະຫັດ ແລະ ລາຄາໃນປ້າຍຄືເກົ່າ) ແລະຖືກບັນທຶກໃນ activity log (live_label_link). ສິນຄ້າທີ່ມີປ້າຍແລ້ວຈະບໍ່ໂຊ໌ (ໜຶ່ງສິນຄ້າ = ໜຶ່ງປ້າຍ). ບໍ່ແຕະການພິມ/ການຂາຍ/ການນຳເຂົ້າ. ໄປກົດ "🔄 ດຶງສິນຄ້າທີ່ມີສະຕັອກກັບຄືນ" ໃນ Marketing Studio ເພື່ອໃຫ້ລະຫັດຂຶ້ນ Live.
 // v3.03 (Tar 2026-12-30, ເບິ່ງລາຍງານແບບ ສະແດງລາຍລະອຽດທັງໝົດ ຍາກ ເພາະຕາຕະລາງສິນຄ້າໃນແຕ່ລະບິນກວ້າງບໍ່ເທົ່າກັນ ຖັນຈຳນວນ/ລາຄາ/ລວມບໍ່ຢູ່ແຖວດຽວກັນ): ຕາຕະລາງລາຍການສິນຄ້າໃນບິນໃຊ້ຖັນຄວາມກວ້າງຄົງທີ່ (ຈຳນວນ 80, ລາຄາ 130, ລວມ 140 px) ທຸກບິນຕົງກັນ, ຕົວເລກຊິດຂວາ, ຈຳກັດຄວາມກວ້າງ 860 px ແລະມີສີສະຫຼັບແຖວ. ບໍ່ແກ້ຂໍ້ມູນ.
 // v3.04 (Tar 2026-12-30, ຍັງເບິ່ງຍາກເມື່ອທຽບກັບໂປຣແກຣມອື່ນ — ໃຫ້ໃສ່ສີຫົວຂອງແຕ່ລະບິນ ແລະ ເພີ່ມເສັ້ນແນວຕັ້ງທັງໝົດ): ແຖວຫົວບິນພື້ນສີຂຽວອ່ອນ + ເສັ້ນຂອບຊັດ, ຫົວຕາຕະລາງສີຂຽວເຂັ້ມຕົວອັກສອນຂາວ, ເສັ້ນແນວຕັ້ງທຸກຖັນທັງແຖວຫົວບິນ/ຫົວຕາຕະລາງ/ຕາຕະລາງສິນຄ້າໃນບິນ, ຊ່ອງຫ່າງລະຫວ່າງບິນກວ້າງຂຶ້ນ; ມີ dark mode. ປ່ຽນແຕ່ CSS ບໍ່ແກ້ຂໍ້ມູນ.
-const APP_VERSION = 'v3.04';
+// v3.05 (Tar 2026-12-30, ເປີດໂໝດລາຍລະອຽດໃນລາຍງານແລ້ວແປບດຽວມັນດີດກັບເປັນໂໝດເກົ່າ): ສາເຫດ = ມີບິນໃໝ່/ແກ້ບິນ → realtime ເອີ້ນ renderReport() ສ້າງລາຍການບິນໃໝ່ທັງໝົດ ແລະທຸກບິນກັບໄປປິດລາຍລະອຽດ. ແກ້: ຈື່ບິນທີ່ເປີດ (openBillDetailIds) + ສະຖານະ 'ສະແດງທັງໝົດ' ແລ້ວເປີດຄືນອັດຕະໂນມັດຫຼັງ render (restoreReportBillDetails). ບໍ່ແກ້ຂໍ້ມູນ.
+const APP_VERSION = 'v3.05';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -8199,20 +8200,34 @@ async function renderBillDetailContent(versionId, scope){
     </tr>`).join('')}</tbody></table>`
     : '<p style="font-size:15px;color:var(--text-muted);margin:0">ບໍ່ພົບລາຍລະອຽດ</p>';
 }
+const openBillDetailIds = new Set(); // v3.05: ບິນທີ່ເປີດລາຍລະອຽດໃນລາຍງານ — ຈື່ໄວ້ເພື່ອເປີດຄືນຫຼັງ renderReport()
 async function toggleOneBillDetail(versionId, scope){
   scope = scope || 'report';
   const row = document.getElementById('detail-row-'+scope+'-'+versionId);
   if (!row) return;
   const chev = document.getElementById('chev-'+scope+'-'+versionId);
   const isOpen = row.style.display !== 'none';
-  if (isOpen){ row.style.display = 'none'; if (chev) chev.textContent = '▸'; return; }
+  if (isOpen){ row.style.display = 'none'; if (chev) chev.textContent = '▸'; if (scope==='report') openBillDetailIds.delete(versionId); return; }
+  if (scope==='report') openBillDetailIds.add(versionId);
   row.style.display = 'block';
   if (chev) chev.textContent = '▾';
   await renderBillDetailContent(versionId, scope);
 }
 let allBillDetailsShown = false;
+async function restoreReportBillDetails(){
+  const cards = Array.from(document.querySelectorAll('#billCardsWrap .bill-card'));
+  const btn = document.getElementById('toggleAllDetailsBtn');
+  if (btn) btn.textContent = allBillDetailsShown ? '🔼 ເຊື່ອງລາຍລະອຽດທັງໝົດ' : '👁️ ສະແດງລາຍລະອຽດທັງໝົດ';
+  const ids = cards.map(c => c.dataset.version).filter(v => allBillDetailsShown || openBillDetailIds.has(v));
+  ids.forEach(v => {
+    const row = document.getElementById('detail-row-report-'+v); if (row) row.style.display = 'block';
+    const chev = document.getElementById('chev-report-'+v); if (chev) chev.textContent = '▾';
+  });
+  await Promise.all(ids.map(v => renderBillDetailContent(v, 'report')));
+}
 async function toggleAllBillDetails(){
   allBillDetailsShown = !allBillDetailsShown;
+  if (!allBillDetailsShown) openBillDetailIds.clear();
   const btn = document.getElementById('toggleAllDetailsBtn');
   const cards = document.querySelectorAll('#billCardsWrap .bill-card');
   if (allBillDetailsShown){
@@ -8871,6 +8886,7 @@ async function renderReport(){
         <span class="pg-btn" onclick="if(reportCurrentPage>1){reportCurrentPage--;renderReport();}">‹</span>
         <span class="pg-btn" onclick="if(reportCurrentPage<${totalPages}){reportCurrentPage++;renderReport();}">›</span>
       </div>`;
+    restoreReportBillDetails();
   } else if (type === 'by_branch'){
     const totalBaht = initialBills.reduce((s,b)=>s+(b.totalBaht||0),0);
     wrap.innerHTML = `<table><thead><tr><th>ສາຂາ</th><th>ຈຳນວນບິນ</th><th>ຍອດຂາຍລວມ (ກີບ)</th><th>ຍອດຂາຍລວມ (ບາດ)</th></tr></thead><tbody>

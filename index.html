@@ -1480,7 +1480,7 @@
     <div class="field"><label>ລາຄາ 2 (ກີບ-ສົ່ງ)</label><input type="text" inputmode="numeric" id="pf-p2" placeholder="0" oninput="formatPriceInput(this)" style="color:#000;font-weight:800"></div>
     <div class="field"><label>🇹🇭 ລາຄາ 3 (ບາດ)</label><input type="text" inputmode="numeric" id="pf-p3" placeholder="0" oninput="formatPriceInput(this)" style="color:#c0392b;font-weight:800"></div>
     <div class="field" style="background:#eef3ff;padding:10px;border-radius:var(--radius)"><label>🛒 ລາຄາຂາຍອອນລາຍ (ວ່າງໄວ້ = ໃຊ້ລາຄາ 1)</label><input type="text" inputmode="numeric" id="pf-online-price" placeholder="ໃຊ້ລາຄາ 1" oninput="formatPriceInput(this)" style="color:#2f6fed;font-weight:800"></div>
-    <div class="field" style="background:#fff1e6;padding:10px;border-radius:var(--radius)"><label>🔥 ລາຄາໂປຣໂມຊັນ (ຕ້ອງຕ່ຳກວ່າລາຄາອອນລາຍ — ວ່າງໄວ້ = ບໍ່ມີໂປຣ)</label><input type="text" inputmode="numeric" id="pf-promo-price" placeholder="ບໍ່ມີໂປຣ" oninput="formatPriceInput(this)" style="color:#d9480f;font-weight:800">
+    <div class="field" style="background:#fff1e6;padding:10px;border-radius:var(--radius)"><label>🔥 ລາຄາໂປຣໂມຊັນ (ເທົ່າ ຫຼື ຕ່ຳກວ່າລາຄາອອນລາຍ/ລາຄາ 1 ໄດ້ — ວ່າງໄວ້ = ບໍ່ມີໂປຣ)</label><input type="text" inputmode="numeric" id="pf-promo-price" placeholder="ບໍ່ມີໂປຣ" oninput="formatPriceInput(this)" style="color:#d9480f;font-weight:800">
       <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
         <div style="flex:1;min-width:130px"><label style="font-size:13px">ເລີ່ມວັນທີ (ວ່າງ = ທັນທີ)</label><input type="date" id="pf-promo-start"></div>
         <div style="flex:1;min-width:130px"><label style="font-size:13px">ສິ້ນສຸດວັນທີ (ວ່າງ = ບໍ່ກຳນົດ)</label><input type="date" id="pf-promo-end"></div>
@@ -2308,7 +2308,8 @@ async function liveSetCurrent(productId){
 //   "ສະເພາະໂປຣໂມຊັນ" ໃນແທັບສິນຄ້າອອນລາຍ. ຂໍ້ມູນເກັບໃນ pos_products.promo_price_kip/promo_starts_at/promo_ends_at. ຮ້ານອອນລາຍ
 //   (promo.html) ແລະ ຖານຂໍ້ມູນ (ooi_guard_insert) ໃຊ້ລາຄາໂປຣຕາມໄລຍະເວລາທີ່ຕັ້ງ; ບໍ່ກະທົບລາຄາໃນ POS/ບິນ/Live.
 // v3.07 (Tar 2026-12-31, ຢາກໃຫ້ວັນເລີ່ມ/ສິ້ນສຸດໂປຣຕັ້ງຄ່າໄວ້ລ່ວງໜ້າ ບໍ່ຕ້ອງເລືອກທຸກເທື່ອ): ຄ່າເລີ່ມຕົ້ນ 31/12/2026 → 3/1/2027 (ຄ່າຄົງທີ່ PROMO_DEFAULT_START/END ຢູ່ຈຸດດຽວ ປ່ຽນໄດ້). ໃສ່ໃຫ້ອັດຕະໂນມັດໃນ (1) ປ໊ອບອັບຕັ້ງໂປຣຫຼາຍສິນຄ້າ (2) ຟອມສິນຄ້າ ເມື່ອສິນຄ້ານັ້ນຍັງບໍ່ມີໂປຣ; ສິນຄ້າທີ່ມີໂປຣຢູ່ແລ້ວສະແດງວັນທີ່ເກັບໄວ້ຕາມເດີມ; ແກ້ໄຂໄດ້ຕາມຕ້ອງການ. ຖ້າບໍ່ໃສ່ລາຄາໂປຣ ຈະບໍ່ບັນທຶກວັນທີ.
-const APP_VERSION = 'v3.07';
+// v3.08 (Tar 2026-12-31, ບາງສິນຄ້າລາຄາ 1 ຖືກແກ້ເປັນລາຄາໂປຣແລ້ວ ບໍ່ຢາກແກ້ກັບຄືນ): ຊ່ອງລາຄາໂປຣໃສ່ໃຫ້ເທົ່າກັບລາຄາ 1/ລາຄາອອນລາຍໄດ້ (ກ່ອນນີ້ຕ້ອງຕ່ຳກວ່າ). ຍັງກັນບໍ່ໃຫ້ສູງກວ່າລາຄາອອນລາຍ. ຖານຂໍ້ມູນ online_effective_price ໃຫ້ລາຄາເທົ່າກັນຢູ່ແລ້ວ ບໍ່ຕ້ອງແກ້ຖານຂໍ້ມູນ.
+const APP_VERSION = 'v3.08';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -6111,7 +6112,7 @@ async function saveProduct(){
   };
   if (data.promo_price_kip != null && data.promo_price_kip > 0){
     const baseOnline = data.online_price_kip || data.price_1 || 0;
-    if (!(data.promo_price_kip < baseOnline)){ showToast('⚠️ ລາຄາໂປຣໂມຊັນຕ້ອງຕ່ຳກວ່າລາຄາຂາຍອອນລາຍ (ຫຼື ລາຄາ 1)'); return; }
+    if (data.promo_price_kip > baseOnline){ showToast('⚠️ ລາຄາໂປຣໂມຊັນຕ້ອງບໍ່ສູງກວ່າລາຄາຂາຍອອນລາຍ (ຫຼື ລາຄາ 1)'); return; }
     if (data.promo_starts_at && data.promo_ends_at && data.promo_ends_at <= data.promo_starts_at){ showToast('⚠️ ວັນສິ້ນສຸດໂປຣຕ້ອງຢູ່ຫຼັງວັນເລີ່ມ'); return; }
     if (!data.show_online) showToast('ໝາຍເຫດ: ໂປຣຈະສະແດງໃນຮ້ານອອນລາຍ ເມື່ອເປີດ "ສະແດງໃນຮ້ານອອນລາຍ" ເທົ່ານັ້ນ');
   } else {

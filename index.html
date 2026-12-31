@@ -679,6 +679,8 @@
                 <span class="btn" style="padding:4px 10px" onclick="clearStockSelection()">✕ ຍົກເລີກການເລືອກ</span>
                 <span class="btn" style="padding:4px 10px" onclick="bulkSetShowOnline(true)">🛒✅ ເປີດຂາຍອອນລາຍ (ທີ່ເລືອກ)</span>
                 <span class="btn" style="padding:4px 10px" onclick="bulkSetShowOnline(false)">🛒🚫 ປິດຂາຍອອນລາຍ (ທີ່ເລືອກ)</span>
+                <span class="btn" style="padding:4px 10px" onclick="openPromoBulk()">🔥 ຕັ້ງໂປຣໂມຊັນ (ທີ່ເລືອກ)</span>
+                <span class="btn" style="padding:4px 10px" onclick="bulkClearPromo()">🔥✖ ຍົກເລີກໂປຣ (ທີ່ເລືອກ)</span>
                 <span class="btn danger" style="padding:4px 10px;margin-left:auto" onclick="bulkDeleteProducts()">🗑️ ລຶບທີ່ເລືອກ</span>
               </div>
               <div style="overflow-x:auto">
@@ -815,6 +817,7 @@
               <p style="font-size:16px;font-weight:600;margin:0 0 4px">🛒 ລາຍການສິນຄ້າອອນລາຍ</p>
               <p id="onlineProductCount" style="font-size:14px;color:var(--text-muted);margin:0 0 10px"></p>
               <div class="search-box" style="margin-bottom:10px"><span>🔍</span><input id="onlineProductSearch" placeholder="ຄົ້ນຫາຊື່ ຫຼື ບາໂຄດ" oninput="renderOnlineProductList()"></div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="onlinePromoOnly" onchange="renderOnlineProductList()"> 🔥 ສະເພາະສິນຄ້າໂປຣໂມຊັນ</label>
               <div style="overflow-x:auto">
               <table class="table-bordered" id="onlineProductTable">
                 <thead id="onlineProductTableHead"></thead>
@@ -1431,6 +1434,26 @@
   </div>
 </div>
 
+<div class="overlay" id="promoBulkOverlay">
+  <div class="modal">
+    <div class="modal-head"><span>🔥 ຕັ້ງໂປຣໂມຊັນໃຫ້ສິນຄ້າທີ່ເລືອກ</span><span class="x" onclick="closePromoBulk()">✕</span></div>
+    <p id="promoBulkInfo" style="font-size:14px;margin:0 0 10px"></p>
+    <div class="field"><label>ຫຼຸດລາຄາ (%)</label><input type="text" inputmode="numeric" id="pb-percent" placeholder="ເຊັ່ນ 10" oninput="promoBulkPreview()"></div>
+    <div class="field"><label>ປັດລາຄາຫຼັງຫຼຸດເປັນຫຼັກ</label>
+      <select id="pb-round" onchange="promoBulkPreview()">
+        <option value="1000">ຫຼັກພັນ (1,000)</option>
+        <option value="5000">ຫຼັກ 5,000</option>
+        <option value="0">ບໍ່ປັດ</option>
+      </select></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:130px"><label>ເລີ່ມວັນທີ (ວ່າງ = ທັນທີ)</label><input type="date" id="pb-start"></div>
+      <div class="field" style="flex:1;min-width:130px"><label>ສິ້ນສຸດວັນທີ (ແນະນຳໃຫ້ໃສ່)</label><input type="date" id="pb-end"></div>
+    </div>
+    <p id="promoBulkPreview" style="font-size:13px;color:var(--text-muted);margin:6px 0 10px"></p>
+    <button class="confirm-btn" onclick="applyPromoBulk()">ບັນທຶກໂປຣໂມຊັນ</button>
+  </div>
+</div>
+
 <div class="overlay" id="productOverlay">
   <div class="modal wide">
     <div class="modal-head"><span id="productModalTitle">ເພີ່ມສິນຄ້າໃໝ່</span><span class="x" onclick="closeProductModal()">✕</span></div>
@@ -1457,6 +1480,13 @@
     <div class="field"><label>ລາຄາ 2 (ກີບ-ສົ່ງ)</label><input type="text" inputmode="numeric" id="pf-p2" placeholder="0" oninput="formatPriceInput(this)" style="color:#000;font-weight:800"></div>
     <div class="field"><label>🇹🇭 ລາຄາ 3 (ບາດ)</label><input type="text" inputmode="numeric" id="pf-p3" placeholder="0" oninput="formatPriceInput(this)" style="color:#c0392b;font-weight:800"></div>
     <div class="field" style="background:#eef3ff;padding:10px;border-radius:var(--radius)"><label>🛒 ລາຄາຂາຍອອນລາຍ (ວ່າງໄວ້ = ໃຊ້ລາຄາ 1)</label><input type="text" inputmode="numeric" id="pf-online-price" placeholder="ໃຊ້ລາຄາ 1" oninput="formatPriceInput(this)" style="color:#2f6fed;font-weight:800"></div>
+    <div class="field" style="background:#fff1e6;padding:10px;border-radius:var(--radius)"><label>🔥 ລາຄາໂປຣໂມຊັນ (ຕ້ອງຕ່ຳກວ່າລາຄາອອນລາຍ — ວ່າງໄວ້ = ບໍ່ມີໂປຣ)</label><input type="text" inputmode="numeric" id="pf-promo-price" placeholder="ບໍ່ມີໂປຣ" oninput="formatPriceInput(this)" style="color:#d9480f;font-weight:800">
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:130px"><label style="font-size:13px">ເລີ່ມວັນທີ (ວ່າງ = ທັນທີ)</label><input type="date" id="pf-promo-start"></div>
+        <div style="flex:1;min-width:130px"><label style="font-size:13px">ສິ້ນສຸດວັນທີ (ວ່າງ = ບໍ່ກຳນົດ)</label><input type="date" id="pf-promo-end"></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px">ໂປຣຈະສະແດງໃນຮ້ານອອນລາຍ ສະເພາະສິນຄ້າທີ່ເປີດ "🛒 ສະແດງໃນຮ້ານອອນລາຍ". ວັນສິ້ນສຸດ = ໝົດໂປຣຕອນທ້າຍວັນນັ້ນ (ເວລາລາວ).</div>
+    </div>
     <div class="field"><label>Vendor/ຜູ້ຜະລິດ</label><input type="text" id="pf-vendor" placeholder=""></div>
     <div class="field"><label>Zone (ບ່ອນວາງ)</label><input type="text" id="pf-zone" placeholder=""></div>
     <div class="field"><label>ເກນສະຕ໊ອກຕ່ຳ (ແຈ້ງເຕືອນເມື່ອຄົງເຫຼືອຕ່ຳກວ່ານີ້)</label><input type="text" inputmode="numeric" id="pf-lowstock" placeholder=""></div>
@@ -2273,7 +2303,11 @@ async function liveSetCurrent(productId){
 // v3.03 (Tar 2026-12-30, ເບິ່ງລາຍງານແບບ ສະແດງລາຍລະອຽດທັງໝົດ ຍາກ ເພາະຕາຕະລາງສິນຄ້າໃນແຕ່ລະບິນກວ້າງບໍ່ເທົ່າກັນ ຖັນຈຳນວນ/ລາຄາ/ລວມບໍ່ຢູ່ແຖວດຽວກັນ): ຕາຕະລາງລາຍການສິນຄ້າໃນບິນໃຊ້ຖັນຄວາມກວ້າງຄົງທີ່ (ຈຳນວນ 80, ລາຄາ 130, ລວມ 140 px) ທຸກບິນຕົງກັນ, ຕົວເລກຊິດຂວາ, ຈຳກັດຄວາມກວ້າງ 860 px ແລະມີສີສະຫຼັບແຖວ. ບໍ່ແກ້ຂໍ້ມູນ.
 // v3.04 (Tar 2026-12-30, ຍັງເບິ່ງຍາກເມື່ອທຽບກັບໂປຣແກຣມອື່ນ — ໃຫ້ໃສ່ສີຫົວຂອງແຕ່ລະບິນ ແລະ ເພີ່ມເສັ້ນແນວຕັ້ງທັງໝົດ): ແຖວຫົວບິນພື້ນສີຂຽວອ່ອນ + ເສັ້ນຂອບຊັດ, ຫົວຕາຕະລາງສີຂຽວເຂັ້ມຕົວອັກສອນຂາວ, ເສັ້ນແນວຕັ້ງທຸກຖັນທັງແຖວຫົວບິນ/ຫົວຕາຕະລາງ/ຕາຕະລາງສິນຄ້າໃນບິນ, ຊ່ອງຫ່າງລະຫວ່າງບິນກວ້າງຂຶ້ນ; ມີ dark mode. ປ່ຽນແຕ່ CSS ບໍ່ແກ້ຂໍ້ມູນ.
 // v3.05 (Tar 2026-12-30, ເປີດໂໝດລາຍລະອຽດໃນລາຍງານແລ້ວແປບດຽວມັນດີດກັບເປັນໂໝດເກົ່າ): ສາເຫດ = ມີບິນໃໝ່/ແກ້ບິນ → realtime ເອີ້ນ renderReport() ສ້າງລາຍການບິນໃໝ່ທັງໝົດ ແລະທຸກບິນກັບໄປປິດລາຍລະອຽດ. ແກ້: ຈື່ບິນທີ່ເປີດ (openBillDetailIds) + ສະຖານະ 'ສະແດງທັງໝົດ' ແລ້ວເປີດຄືນອັດຕະໂນມັດຫຼັງ render (restoreReportBillDetails). ບໍ່ແກ້ຂໍ້ມູນ.
-const APP_VERSION = 'v3.05';
+// v3.06 (Tar 2026-12-31, "ເພີ່ມໜ້າສິນຄ້າໂປຣໂມຊັນໃນຮ້ານອອນລາຍ ໃຫ້ພະນັກງານເລືອກສິນຄ້າເຂົ້າໂປຣໄດ້ເອງໃນ POS"): ເພີ່ມ "🔥 ລາຄາໂປຣໂມຊັນ" ໃນຟອມສິນຄ້າ
+//   (ລາຄາ + ວັນເລີ່ມ/ສິ້ນສຸດ ເປັນທາງເລືອກ, ເວລາລາວ), ຄໍລຳ "🔥 ໂປຣໂມຊັນ" ໃນຕາຕະລາງ, ປຸ່ມຕັ້ງໂປຣເປັນ % ໃຫ້ຫຼາຍສິນຄ້າພ້ອມກັນ + ຍົກເລີກໂປຣ, ແລະຕົວກອງ
+//   "ສະເພາະໂປຣໂມຊັນ" ໃນແທັບສິນຄ້າອອນລາຍ. ຂໍ້ມູນເກັບໃນ pos_products.promo_price_kip/promo_starts_at/promo_ends_at. ຮ້ານອອນລາຍ
+//   (promo.html) ແລະ ຖານຂໍ້ມູນ (ooi_guard_insert) ໃຊ້ລາຄາໂປຣຕາມໄລຍະເວລາທີ່ຕັ້ງ; ບໍ່ກະທົບລາຄາໃນ POS/ບິນ/Live.
+const APP_VERSION = 'v3.06';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -2653,7 +2687,8 @@ function mapProductRow(r){
     isPinned: !!r.is_pinned, pinOrder: r.pin_order,
     costBaht: Number(r.cost_baht)||0, priceBaht: Number(r.price_baht)||0,
     createdAt: r.created_at || null,
-    showOnline: !!r.show_online, onlinePrice: r.online_price_kip==null ? null : Number(r.online_price_kip)
+    showOnline: !!r.show_online, onlinePrice: r.online_price_kip==null ? null : Number(r.online_price_kip),
+    promoPrice: r.promo_price_kip==null ? null : Number(r.promo_price_kip), promoStart: r.promo_starts_at || null, promoEnd: r.promo_ends_at || null
   };
 }
 // Supabase ຈຳກັດແຖວແບບງຽບໆທີ 1000 ແຖວ ຖ້າບໍ່ໄດ້ໃສ່ .range()/.limit() (ບໍ່ຂຶ້ນ error ໃຫ້ຮູ້) — ໃຊ້ helper ນີ້ດຶງທຸກແຖວແທ້ໆ ສຳລັບຕາຕະລາງທີ່ອາດໂຕເກີນ 1000 ແຖວ
@@ -5303,6 +5338,7 @@ function renderOutOfStockList(){
 function renderOnlineProductList(){
   const q = (document.getElementById('onlineProductSearch')?.value||'').trim().toLowerCase();
   let list = PRODUCTS.filter(p=>p.showOnline);
+  if (document.getElementById('onlinePromoOnly')?.checked) list = list.filter(p => promoIsActive(p));
   const countEl = document.getElementById('onlineProductCount');
   if (countEl) countEl.textContent = `ທັງໝົດ ${list.length} ລາຍການ ທີ່ເປີດຂາຍອອນລາຍ`;
   if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.barcode.includes(q));
@@ -5351,9 +5387,9 @@ const STOCK_COL_DEFS = {
   vendor: {label:'Vendor'}, zone: {label:'Zone'}, stock: {label:'ສະຕ໊ອກ'},
   avgCost: {label:'ຕົ້ນທຶນ (ກີບ)'}, costBaht: {label:'🇹🇭 ຕົ້ນທຶນ (ບາດ)'}, p1: {label:'ລາຄາ 1'}, p2: {label:'ລາຄາ 2'},
   p3: {label:'🇹🇭 ລາຄາບາດ'}, vat: {label:'VAT'}, status: {label:'ສະຖານະ'}, expiry: {label:'ວັນໝົດອາຍຸ'},
-  lastEdit: {label:'ແກ້ໄຂຫຼ້າສຸດ'}, showOnline: {label:'🛒 ອອນລາຍ'}, onlinePrice: {label:'🛒 ລາຄາອອນລາຍ'}
+  lastEdit: {label:'ແກ້ໄຂຫຼ້າສຸດ'}, showOnline: {label:'🛒 ອອນລາຍ'}, onlinePrice: {label:'🛒 ລາຄາອອນລາຍ'}, promo: {label:'🔥 ໂປຣໂມຊັນ'}
 };
-const STOCK_COL_DEFAULT_ORDER = ['image','barcode','name','avgCost','costBaht','p1','p2','p3','showOnline','onlinePrice','cat','zone','status','expiry','lastEdit','stock','vendor','vat'];
+const STOCK_COL_DEFAULT_ORDER = ['image','barcode','name','avgCost','costBaht','p1','p2','p3','showOnline','onlinePrice','promo','cat','zone','status','expiry','lastEdit','stock','vendor','vat'];
 const STOCK_COL_DEFAULT_HIDDEN = ['p2','vendor','vat'];
 function loadStockColumnConfig(){
   try{
@@ -5474,6 +5510,14 @@ function stockCellHtml(key, p){
     case 'p3': return `<td style="color:#c0392b;font-weight:800;cursor:pointer;text-align:center" onclick="event.stopPropagation(); openProductModal('${p.id}','pf-p3')">${p.p3 ? '฿'+fmt(p.p3) : '-'}</td>`;
     case 'vat': return `<td>${p.vat ? '✅' : '-'}</td>`;
     case 'showOnline': return `<td style="text-align:center" onclick="event.stopPropagation()"><input type="checkbox" ${p.showOnline?'checked':''} onchange="toggleProductShowOnline('${p.id}', this.checked)"></td>`;
+    case 'promo': {
+      if (!(p.promoPrice > 0)) return `<td onclick="event.stopPropagation(); openProductModal('${p.id}','pf-promo-price')" style="cursor:pointer;text-align:center;color:var(--text-muted)">-</td>`;
+      const act = promoIsActive(p);
+      const endTxt = p.promoEnd ? ' · ຮອດ ' + promoIsoToLaoDate(p.promoEnd) : '';
+      const stTxt = (p.promoStart && new Date(p.promoStart).getTime() > Date.now()) ? ' · ເລີ່ມ ' + promoIsoToLaoDate(p.promoStart) : '';
+      const expired = p.promoEnd && new Date(p.promoEnd).getTime() <= Date.now();
+      return `<td onclick="event.stopPropagation(); openProductModal('${p.id}','pf-promo-price')" style="cursor:pointer;text-align:center;font-weight:800;color:${act?'#d9480f':'var(--text-muted)'}">🔥 ${fmt(p.promoPrice)}<div style="font-size:11px;font-weight:600">${expired?'ໝົດໂປຣແລ້ວ':(act?'ກຳລັງໂປຣ':'ຍັງບໍ່ເລີ່ມ')}${endTxt}${stTxt}</div></td>`;
+    }
     case 'onlinePrice': return `<td onclick="event.stopPropagation(); openProductModal('${p.id}','pf-online-price')" style="cursor:pointer;text-align:center;color:#2f6fed;font-weight:800">${p.onlinePrice ? fmt(p.onlinePrice) : (p.showOnline ? fmt(p.p1)+' (ລາຄາ1)' : '-')}</td>`;
     case 'expiry': return `<td>${p.nearestExpiry || '-'}</td>`;
     case 'lastEdit': {
@@ -5799,6 +5843,83 @@ async function bulkSetShowOnline(showOnline){
     if (isOnlineProductTabVisible()) renderOnlineProductList();
   }catch(err){ showToast('⚠️ ບໍ່ສຳເລັດ: ' + (err.message||'')); }
 }
+// v3.06: ຕັ້ງ/ຍົກເລີກໂປຣໂມຊັນໃຫ້ຫຼາຍສິນຄ້າທີ່ເລືອກ (ໃຊ້ selectedStockIds ຮ່ວມກັບ bulk ອື່ນ)
+function promoBasePrice(p){ return Number(p.onlinePrice) > 0 ? Number(p.onlinePrice) : Number(p.p1) || 0; }
+function promoCalc(p, pct, step){
+  const base = promoBasePrice(p);
+  if (!(base > 0)) return null;
+  let v = base * (1 - pct/100);
+  v = step > 0 ? Math.round(v/step)*step : Math.round(v);
+  if (!(v > 0) || !(v < base)) return null;
+  return v;
+}
+function openPromoBulk(){
+  if (selectedStockIds.size === 0){ showToast('ກະລຸນາເລືອກສິນຄ້າກ່ອນ (ຕິກຫ້ອງຊ້າຍຂອງແຖວ)'); return; }
+  document.getElementById('promoBulkInfo').textContent = `ເລືອກແລ້ວ ${selectedStockIds.size} ລາຍການ. ລາຄາໂປຣຄິດຈາກລາຄາຂາຍອອນລາຍ (ຖ້າບໍ່ມີໃຊ້ລາຄາ 1).`;
+  ['pb-percent','pb-start','pb-end'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('pb-round').value = '1000';
+  document.getElementById('promoBulkPreview').textContent = '';
+  document.getElementById('promoBulkOverlay').classList.add('open');
+}
+function closePromoBulk(){ document.getElementById('promoBulkOverlay').classList.remove('open'); }
+function promoBulkPreview(){
+  const pct = parseFloat(document.getElementById('pb-percent').value) || 0;
+  const step = parseInt(document.getElementById('pb-round').value, 10) || 0;
+  const el = document.getElementById('promoBulkPreview');
+  if (!(pct > 0 && pct < 100)){ el.textContent = ''; return; }
+  const first = [...selectedStockIds].map(id => PRODUCTS.find(x=>x.id===id)).filter(Boolean)[0];
+  if (!first){ el.textContent = ''; return; }
+  const v = promoCalc(first, pct, step);
+  el.textContent = v ? `ຕົວຢ່າງ: ${first.name} ${fmt(promoBasePrice(first))} → ${fmt(v)} ກີບ` : '';
+}
+async function applyPromoBulk(){
+  const pct = parseFloat(document.getElementById('pb-percent').value) || 0;
+  if (!(pct > 0 && pct < 100)){ showToast('⚠️ ໃສ່ % ທີ່ຫຼຸດ (1-99)'); return; }
+  const step = parseInt(document.getElementById('pb-round').value, 10) || 0;
+  const startIso = promoLaoDateToIso(document.getElementById('pb-start').value, false);
+  const endIso = promoLaoDateToIso(document.getElementById('pb-end').value, true);
+  if (startIso && endIso && endIso <= startIso){ showToast('⚠️ ວັນສິ້ນສຸດຕ້ອງຢູ່ຫຼັງວັນເລີ່ມ'); return; }
+  const items = [], skipped = [];
+  [...selectedStockIds].forEach(id => {
+    const p = PRODUCTS.find(x=>x.id===id); if (!p) return;
+    const v = promoCalc(p, pct, step);
+    if (v) items.push({ p, v }); else skipped.push(p.name);
+  });
+  if (items.length === 0){ showToast('⚠️ ບໍ່ມີສິນຄ້າທີ່ຕັ້ງໂປຣໄດ້ (ບໍ່ມີລາຄາ ຫຼື ລາຄາຫຼັງຫຼຸດບໍ່ຕ່ຳກວ່າເດີມ)'); return; }
+  const ok = await showConfirmModal(`ຕັ້ງໂປຣ ຫຼຸດ ${pct}% ໃຫ້ ${items.length} ລາຍການ${skipped.length ? ` (ຂ້າມ ${skipped.length} ລາຍການ)` : ''}${endIso ? ' ຮອດ ' + document.getElementById('pb-end').value : ' (ບໍ່ກຳນົດວັນສິ້ນສຸດ)'}?`, '🔥 ຢືນຢັນໂປຣໂມຊັນ');
+  if (!ok) return;
+  let done = 0, failed = 0;
+  for (let i = 0; i < items.length; i += 10){
+    const chunk = items.slice(i, i+10);
+    await Promise.all(chunk.map(async ({p, v}) => {
+      const { error } = await sb.from('pos_products').update({ promo_price_kip: v, promo_starts_at: startIso, promo_ends_at: endIso }).eq('id', p.id);
+      if (error){ failed++; console.error('promo update failed', p.id, error); return; }
+      p.promoPrice = v; p.promoStart = startIso; p.promoEnd = endIso; done++;
+    }));
+  }
+  closePromoBulk();
+  showToast(`ຕັ້ງໂປຣສຳເລັດ ${done} ລາຍການ` + (failed ? ` · ບໍ່ສຳເລັດ ${failed}` : '') + (skipped.length ? ` · ຂ້າມ ${skipped.length}` : ''));
+  const notOnline = items.filter(x => !x.p.showOnline).length;
+  if (notOnline) setTimeout(() => showToast(`ໝາຍເຫດ: ${notOnline} ລາຍການ ຍັງບໍ່ໄດ້ເປີດຂາຍອອນລາຍ ຈຶ່ງຍັງບໍ່ຂຶ້ນໃນຮ້ານ`), 2500);
+  selectedStockIds.clear();
+  renderStockTable();
+  if (isOnlineProductTabVisible()) renderOnlineProductList();
+}
+async function bulkClearPromo(){
+  if (selectedStockIds.size === 0) return;
+  const ok = await showConfirmModal(`ຍົກເລີກໂປຣໂມຊັນຂອງ ${selectedStockIds.size} ລາຍການ?`, '🔥 ຍົກເລີກໂປຣ');
+  if (!ok) return;
+  const ids = [...selectedStockIds];
+  try{
+    const { error } = await sb.from('pos_products').update({ promo_price_kip: null, promo_starts_at: null, promo_ends_at: null }).in('id', ids);
+    if (error) throw error;
+    ids.forEach(id => { const p = PRODUCTS.find(x=>x.id===id); if (p){ p.promoPrice = null; p.promoStart = null; p.promoEnd = null; } });
+    showToast(`ຍົກເລີກໂປຣສຳເລັດ ${ids.length} ລາຍການ`);
+    selectedStockIds.clear();
+    renderStockTable();
+    if (isOnlineProductTabVisible()) renderOnlineProductList();
+  }catch(err){ showToast('⚠️ ບໍ່ສຳເລັດ: ' + (err.message||'')); }
+}
 function changeStockPageSize(val){ stockPageSize = parseInt(val,10); stockCurrentPage = 1; renderStockTable(); }
 function changeStockPage(val){ stockCurrentPage = parseInt(val,10); renderStockTable(); }
 function stockPrevPage(){ if (stockCurrentPage > 1){ stockCurrentPage--; renderStockTable(); } }
@@ -5812,6 +5933,23 @@ function formatPriceInput(el){
 }
 function parsePriceInput(id){
   return parseFloat(document.getElementById(id).value.replace(/,/g,'')) || 0;
+}
+// v3.06: ເວລາລາວ (UTC+7) ↔ ວັນທີ YYYY-MM-DD ສຳລັບໂປຣໂມຊັນ
+function promoIsoToLaoDate(iso){
+  if (!iso) return '';
+  const d = new Date(new Date(iso).getTime() + 7*3600*1000);
+  return isNaN(d) ? '' : d.toISOString().slice(0,10);
+}
+function promoLaoDateToIso(dateStr, endOfDay){
+  if (!dateStr) return null;
+  return dateStr + (endOfDay ? 'T23:59:59+07:00' : 'T00:00:00+07:00');
+}
+function promoIsActive(p){
+  if (!p || !(p.promoPrice > 0)) return false;
+  const now = Date.now();
+  if (p.promoStart && new Date(p.promoStart).getTime() > now) return false;
+  if (p.promoEnd && new Date(p.promoEnd).getTime() <= now) return false;
+  return true;
 }
 async function openProductModal(id, focusFieldId){
   editingProductId = id || null;
@@ -5832,6 +5970,9 @@ async function openProductModal(id, focusFieldId){
     document.getElementById('pf-p2').value = p.p2 ? Number(p.p2).toLocaleString('en-US') : '';
     document.getElementById('pf-p3').value = p.p3 ? Number(p.p3).toLocaleString('en-US') : '';
     document.getElementById('pf-online-price').value = p.onlinePrice ? Number(p.onlinePrice).toLocaleString('en-US') : '';
+    document.getElementById('pf-promo-price').value = p.promoPrice ? Number(p.promoPrice).toLocaleString('en-US') : '';
+    document.getElementById('pf-promo-start').value = promoIsoToLaoDate(p.promoStart);
+    document.getElementById('pf-promo-end').value = promoIsoToLaoDate(p.promoEnd);
     document.getElementById('pf-cost-kip').value = !canSeeCost() ? '' : p.avgCost ? Number(p.avgCost).toLocaleString('en-US') : '';
     document.getElementById('pf-cost-baht').value = !canSeeCost() ? '' : p.costBaht ? Number(p.costBaht).toLocaleString('en-US') : '';
     document.getElementById('pf-lowstock').value = p.lowStockAlert ?? 10;
@@ -5843,7 +5984,7 @@ async function openProductModal(id, focusFieldId){
     await renderProductLotsInModal(id);
   } else {
     title.textContent = 'ເພີ່ມສິນຄ້າໃໝ່';
-    ['pf-name','pf-barcode','pf-vendor','pf-zone','pf-p1','pf-p2','pf-p3','pf-online-price','pf-cost-kip','pf-cost-baht','pf-lowstock'].forEach(fid=>document.getElementById(fid).value='');
+    ['pf-name','pf-barcode','pf-vendor','pf-zone','pf-p1','pf-p2','pf-p3','pf-online-price','pf-promo-price','pf-promo-start','pf-promo-end','pf-cost-kip','pf-cost-baht','pf-lowstock'].forEach(fid=>document.getElementById(fid).value='');
     document.getElementById('pf-cat').value = 'ອາຫານເສີມ';
     document.getElementById('pf-vat').classList.remove('on');
     document.getElementById('pf-show-online').classList.remove('on');
@@ -5951,12 +6092,23 @@ async function saveProduct(){
     price_2: parsePriceInput('pf-p2'),
     price_3: parsePriceInput('pf-p3'),
     online_price_kip: document.getElementById('pf-online-price').value.trim() ? parsePriceInput('pf-online-price') : null,
+    promo_price_kip: document.getElementById('pf-promo-price').value.trim() ? parsePriceInput('pf-promo-price') : null,
+    promo_starts_at: promoLaoDateToIso(document.getElementById('pf-promo-start').value, false),
+    promo_ends_at: promoLaoDateToIso(document.getElementById('pf-promo-end').value, true),
     cost_baht: parsePriceInput('pf-cost-baht'),
     avg_cost: parsePriceInput('pf-cost-kip'),
     low_stock_alert: parseInt(document.getElementById('pf-lowstock').value,10) || 10,
     vat: document.getElementById('pf-vat').classList.contains('on'),
     show_online: document.getElementById('pf-show-online').classList.contains('on'),
   };
+  if (data.promo_price_kip != null && data.promo_price_kip > 0){
+    const baseOnline = data.online_price_kip || data.price_1 || 0;
+    if (!(data.promo_price_kip < baseOnline)){ showToast('⚠️ ລາຄາໂປຣໂມຊັນຕ້ອງຕ່ຳກວ່າລາຄາຂາຍອອນລາຍ (ຫຼື ລາຄາ 1)'); return; }
+    if (data.promo_starts_at && data.promo_ends_at && data.promo_ends_at <= data.promo_starts_at){ showToast('⚠️ ວັນສິ້ນສຸດໂປຣຕ້ອງຢູ່ຫຼັງວັນເລີ່ມ'); return; }
+    if (!data.show_online) showToast('ໝາຍເຫດ: ໂປຣຈະສະແດງໃນຮ້ານອອນລາຍ ເມື່ອເປີດ "ສະແດງໃນຮ້ານອອນລາຍ" ເທົ່ານັ້ນ');
+  } else {
+    data.promo_price_kip = null; data.promo_starts_at = null; data.promo_ends_at = null;
+  }
   const costLocked = !canSeeCost(); // v2.65: ບົດບາດທີ່ບໍ່ເຫັນຕົ້ນທຶນ ບໍ່ສົ່ງຄ່າຕົ້ນທຶນໄປແກ້
   if (costLocked){ delete data.avg_cost; delete data.cost_baht; }
   if (pendingImageUrl) data.image_url = pendingImageUrl;
@@ -5972,6 +6124,7 @@ async function saveProduct(){
         { key:'price_2', old:'p2', label:'ລາຄາ 2' },
         { key:'price_3', old:'p3', label:'ລາຄາ 3 (ບາດ)' },
         { key:'online_price_kip', old:'onlinePrice', label:'ລາຄາຂາຍອອນລາຍ' },
+        { key:'promo_price_kip', old:'promoPrice', label:'ລາຄາໂປຣໂມຊັນ' },
         { key:'low_stock_alert', old:'lowStockAlert', label:'ເກນສະຕ໊ອກຕ່ຳ' },
       ];
       const textFields = [

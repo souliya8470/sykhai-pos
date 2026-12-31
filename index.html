@@ -2309,7 +2309,8 @@ async function liveSetCurrent(productId){
 //   (promo.html) ແລະ ຖານຂໍ້ມູນ (ooi_guard_insert) ໃຊ້ລາຄາໂປຣຕາມໄລຍະເວລາທີ່ຕັ້ງ; ບໍ່ກະທົບລາຄາໃນ POS/ບິນ/Live.
 // v3.07 (Tar 2026-12-31, ຢາກໃຫ້ວັນເລີ່ມ/ສິ້ນສຸດໂປຣຕັ້ງຄ່າໄວ້ລ່ວງໜ້າ ບໍ່ຕ້ອງເລືອກທຸກເທື່ອ): ຄ່າເລີ່ມຕົ້ນ 31/12/2026 → 3/1/2027 (ຄ່າຄົງທີ່ PROMO_DEFAULT_START/END ຢູ່ຈຸດດຽວ ປ່ຽນໄດ້). ໃສ່ໃຫ້ອັດຕະໂນມັດໃນ (1) ປ໊ອບອັບຕັ້ງໂປຣຫຼາຍສິນຄ້າ (2) ຟອມສິນຄ້າ ເມື່ອສິນຄ້ານັ້ນຍັງບໍ່ມີໂປຣ; ສິນຄ້າທີ່ມີໂປຣຢູ່ແລ້ວສະແດງວັນທີ່ເກັບໄວ້ຕາມເດີມ; ແກ້ໄຂໄດ້ຕາມຕ້ອງການ. ຖ້າບໍ່ໃສ່ລາຄາໂປຣ ຈະບໍ່ບັນທຶກວັນທີ.
 // v3.08 (Tar 2026-12-31, ບາງສິນຄ້າລາຄາ 1 ຖືກແກ້ເປັນລາຄາໂປຣແລ້ວ ບໍ່ຢາກແກ້ກັບຄືນ): ຊ່ອງລາຄາໂປຣໃສ່ໃຫ້ເທົ່າກັບລາຄາ 1/ລາຄາອອນລາຍໄດ້ (ກ່ອນນີ້ຕ້ອງຕ່ຳກວ່າ). ຍັງກັນບໍ່ໃຫ້ສູງກວ່າລາຄາອອນລາຍ. ຖານຂໍ້ມູນ online_effective_price ໃຫ້ລາຄາເທົ່າກັນຢູ່ແລ້ວ ບໍ່ຕ້ອງແກ້ຖານຂໍ້ມູນ.
-const APP_VERSION = 'v3.08';
+// v3.09 (Tar 2026-12-31, ຊ່ວງປີໃໝ່ບໍ່ມີຄົນກວດອໍເດີອອນລາຍ — ຮ້ານອອນລາຍຈອງສະຕ໊ອກໄວ້ແລ້ວ ແຕ່ POS ໜ້າຮ້ານຍັງຂາຍສິນຄ້າທີ່ຖືກຈອງໄດ້): POS ຫັກສະຕ໊ອກທີ່ອໍເດີອອນລາຍ (status pending_review) ຈອງໄວ້ ອອກຈາກສະຕ໊ອກທີ່ຂາຍໄດ້. ອ່ານຈາກ view online_products_v.reserved_qty (ONLINE_RESERVED), ໂຫຼດໃນ loadProducts + ກວດໃໝ່ກ່ອນຢືນຢັນການຊຳລະ. sellableStock() ຫັກຈອງ → ກະຕ່າ/ປຸ່ມ +/ຢືນຢັນຊຳລະ ຂາຍເກີນບໍ່ໄດ້, ຂໍ້ຄວາມບອກ 'ມີອອນລາຍຈອງ N'; ກາດສິນຄ້າສະແດງ 🛒ຈອງ N. ບໍ່ແກ້ຂໍ້ມູນ.
+const APP_VERSION = 'v3.09';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -2729,9 +2730,23 @@ function reportRangeIso(){
     toIso: range.to ? new Date(new Date(range.to + 'T00:00:00+07:00').getTime() + 86400000).toISOString() : null
   };
 }
+let ONLINE_RESERVED = {}; // v3.09: product_id -> ຈຳນວນທີ່ອໍເດີອອນລາຍ (ລໍກວດ) ຈອງໄວ້
+async function loadOnlineReserved(){
+  try{
+    const { data, error } = await sb.from('online_products_v').select('id, reserved_qty').eq('shop_id', SHOP_ID).gt('reserved_qty', 0);
+    if (error) throw error;
+    const m = {}; (data||[]).forEach(r => { m[r.id] = Number(r.reserved_qty)||0; });
+    const changed = JSON.stringify(m) !== JSON.stringify(ONLINE_RESERVED);
+    ONLINE_RESERVED = m;
+    return changed;
+  }catch(e){ return false; /* ຖ້າດຶງບໍ່ໄດ້ ໃຊ້ຄ່າຄັ້ງລ່າສຸດ */ }
+}
+function onlineReservedQty(id){ return ONLINE_RESERVED[id] || 0; }
+function resvNote(id){ const r = onlineReservedQty(id); return r > 0 ? ` (ມີອອນລາຍຈອງ ${r})` : ''; }
 async function loadProducts(){
   const data = await fetchAllRows((from,to) => sb.from('pos_products').select('*').eq('shop_id', SHOP_ID).eq('is_active', true).order('created_at').order('id').range(from,to));
   PRODUCTS = (data||[]).map(mapProductRow);
+  await loadOnlineReserved(); // v3.09
   liveOnProductsLoaded(); // v2.98
   llOnProductsLoaded(); // v2.94: ຖ້າເປີດໜ້າປ້າຍ Live ຢູ່ ໃຫ້ແຕ້ມໃໝ່ທັນທີທີ່ສິນຄ້າມາ
   try{
@@ -3135,6 +3150,7 @@ function setupLockedTablePolling(){
     if (document.hidden || !getPosToken()) return;
     try {
       const { data } = await sb.rpc('pos_change_stamp');
+      loadOnlineReserved().then(ch => { if (ch){ try{ renderGrid(); }catch(e){} } }); // v3.09: ອໍເດີອອນລາຍໃໝ່ຈອງສະຕ໊ອກ — ອັບເດດທຸກ 30 ວິ
       if (!data) return;
       if (stampLast){
         if (data.products !== stampLast.products){
@@ -3825,7 +3841,7 @@ function playSaleDone(){ playTone(784, 0, 130, 'sine', 0.3); playTone(988, 150, 
 // ສະຕັອກທີ່ຂາຍໄດ້ຂອງສິນຄ້າ: ສະຕັອກປັດຈຸບັນ (+ ຈຳນວນເດີມໃນບິນ ຖ້າກຳລັງແກ້ໄຂບິນເກົ່າ ເພາະຈຳນວນນັ້ນຖືກຫັກໄປແລ້ວ)
 function sellableStock(productId){
   const pr = PRODUCTS.find(x => x.id === productId);
-  let avail = pr ? (Number(pr.stock)||0) : 0;
+  let avail = pr ? Math.max(0, (Number(pr.stock)||0) - onlineReservedQty(productId)) : 0; // v3.09: ຫັກສະຕ໊ອກທີ່ອອນລາຍຈອງ
   if (editingBillContext && editingBillContext.originalItems){
     editingBillContext.originalItems.forEach(o => { if (o.product_id === productId) avail += Number(o.qty)||0; });
   }
@@ -3838,7 +3854,7 @@ function cartStockProblem(){
   for (const it of cart){
     if (seen.has(it.id)) continue; seen.add(it.id);
     const avail = sellableStock(it.id), qty = cartQtyOfProduct(it.id);
-    if (qty > avail) return avail <= 0 ? `⛔ ${it.name} — ສະຕັອກ 0 ຂາຍບໍ່ໄດ້` : `⛔ ${it.name} — ສະຕັອກເຫຼືອ ${avail} ອັນ (ໃນກະຕ່າ ${qty})`;
+    if (qty > avail) return avail <= 0 ? `⛔ ${it.name} — ສະຕັອກ 0 ຂາຍບໍ່ໄດ້${resvNote(it.id)}` : `⛔ ${it.name} — ສະຕັອກເຫຼືອ ${avail} ອັນ (ໃນກະຕ່າ ${qty})${resvNote(it.id)}`;
   }
   return null;
 }
@@ -3883,7 +3899,7 @@ function renderGrid(){
     const card = document.createElement('button');
     card.className = 'card';
     card.onclick = () => { if (addToCart(p)) clearProductSearch(); }; // v2.83: ເລືອກສິນຄ້າສຳເລັດ → ລ້າງຊ່ອງຄົ້ນຫາ
-    const soldOut = !(Number(p.stock) > 0); // v2.80
+    const soldOut = !(sellableStock(p.id) > 0); // v2.80 (v3.09: ຫັກສະຕ໊ອກທີ່ອອນລາຍຈອງ)
     if (soldOut) card.style.opacity = '0.45';
     const low = soldOut ? `<span class="badge" style="position:absolute;top:2px;right:2px;font-size:12px;padding:1px 6px;z-index:1;background:var(--danger);color:#fff">ໝົດ</span>`
       : p.stock <= (p.lowStockAlert ?? 10) ? `<span class="badge warn" style="position:absolute;top:2px;right:2px;font-size:12px;padding:1px 4px;z-index:1">ໃກ້ໝົດ</span>` : '';
@@ -3892,7 +3908,7 @@ function renderGrid(){
     const priceHtml = priceTier===3 && !priceVal
       ? '<span style="color:var(--danger)">ບໍ່ມີລາຄາບາດ</span>'
       : `${curSymbol}${fmt(priceVal)} ${curSuffix}`;
-    card.innerHTML = `${low}<p class="meta">${posEsc(p.barcode)} · ຄົງເຫຼືອ ${p.stock}</p>${thumbHtml}<p class="name">${posEsc(p.name)}</p><p class="price">${priceHtml}</p>`;
+    card.innerHTML = `${low}<p class="meta">${posEsc(p.barcode)} · ຄົງເຫຼືອ ${p.stock}${onlineReservedQty(p.id) > 0 ? ' · 🛒ຈອງ ' + onlineReservedQty(p.id) : ''}</p>${thumbHtml}<p class="name">${posEsc(p.name)}</p><p class="price">${priceHtml}</p>`;
     grid.appendChild(card);
   });
 }
@@ -3938,7 +3954,7 @@ function addToCart(product){
   const availNow = sellableStock(product.id);
   if (cartQtyOfProduct(product.id) + 1 > availNow){
     playStockWarn();
-    showToast(availNow <= 0 ? `⛔ ${product.name} — ສະຕັອກ 0 ຂາຍບໍ່ໄດ້` : `⛔ ${product.name} — ສະຕັອກເຫຼືອ ${availNow} ອັນ ເພີ່ມບໍ່ໄດ້`);
+    showToast(availNow <= 0 ? `⛔ ${product.name} — ສະຕັອກ 0 ຂາຍບໍ່ໄດ້${resvNote(product.id)}` : `⛔ ${product.name} — ສະຕັອກເຫຼືອ ${availNow} ອັນ ເພີ່ມບໍ່ໄດ້${resvNote(product.id)}`);
     return;
   }
   const itemCurrency = priceTier === 3 ? 'baht' : 'kip';
@@ -3955,7 +3971,7 @@ function changeQty(idx, delta){
   const item = cart[idx];
   if (!item) return;
   if (delta > 0 && cartQtyOfProduct(item.id) + delta > sellableStock(item.id)){ // v2.80
-    playStockWarn(); showToast(`⛔ ${item.name} — ສະຕັອກເຫຼືອ ${sellableStock(item.id)} ອັນ ເພີ່ມບໍ່ໄດ້`); return;
+    playStockWarn(); showToast(`⛔ ${item.name} — ສະຕັອກເຫຼືອ ${sellableStock(item.id)} ອັນ ເພີ່ມບໍ່ໄດ້${resvNote(item.id)}`); return;
   }
   item.qty += delta;
   if (item.qty <= 0) cart.splice(idx,1);
@@ -3969,7 +3985,7 @@ function setQtyDirect(idx, val){
     if (item){
       const others = cartQtyOfProduct(item.id) - (Number(item.qty)||0);
       if (others + qty > sellableStock(item.id)){ // v2.80
-        playStockWarn(); showToast(`⛔ ${item.name} — ສະຕັອກເຫຼືອ ${sellableStock(item.id)} ອັນ`);
+        playStockWarn(); showToast(`⛔ ${item.name} — ສະຕັອກເຫຼືອ ${sellableStock(item.id)} ອັນ${resvNote(item.id)}`);
         item.qty = Math.max(1, Math.min(Number(item.qty)||1, sellableStock(item.id) - others)); // ຖອຍຄືນໃນຂອບເຂດສະຕັອກ
       } else item.qty = qty;
     }
@@ -4788,6 +4804,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 window.addEventListener('focus', () => syncOfflineQueue());
 async function confirmPayment(){
   if (editingBillContext) return await confirmBillEditPayment(); // ກຳລັງແກ້ໄຂບິນເກົ່າຢູ່ — ໃຊ້ logic ບັນທຶກ version ໃໝ່ ແທນການສ້າງບິນໃໝ່
+  await loadOnlineReserved(); // v3.09: ກວດຍອດຈອງອອນລາຍຫຼ້າສຸດກ່ອນຢືນຢັນ
   { const stockProb = cartStockProblem(); if (stockProb){ playStockWarn(); showToast(stockProb); return; } } // v2.80
   if (isSubmittingPayment) return; // ບໍລິເວນນີ້ນອກ try/finally ໂດຍຕັ້ງໃຈ — ຖ້າຖືກກັນໄວ້ ບໍ່ຕ້ອງໄປແຕະ isSubmittingPayment ອີກ
   const totals = cartTotals();
@@ -7116,6 +7133,7 @@ async function openBillEdit(no){
 }
 async function confirmBillEditPayment(){
   if (isSubmittingPayment) return;
+  await loadOnlineReserved(); // v3.09
   { const stockProb = cartStockProblem(); if (stockProb){ playStockWarn(); showToast(stockProb); return; } } // v2.80
   const totals = cartTotals();
   const paidKip = Object.values(splitPayments).reduce((s,v)=>s+(v||0),0);

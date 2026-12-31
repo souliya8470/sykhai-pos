@@ -2307,7 +2307,8 @@ async function liveSetCurrent(productId){
 //   (ລາຄາ + ວັນເລີ່ມ/ສິ້ນສຸດ ເປັນທາງເລືອກ, ເວລາລາວ), ຄໍລຳ "🔥 ໂປຣໂມຊັນ" ໃນຕາຕະລາງ, ປຸ່ມຕັ້ງໂປຣເປັນ % ໃຫ້ຫຼາຍສິນຄ້າພ້ອມກັນ + ຍົກເລີກໂປຣ, ແລະຕົວກອງ
 //   "ສະເພາະໂປຣໂມຊັນ" ໃນແທັບສິນຄ້າອອນລາຍ. ຂໍ້ມູນເກັບໃນ pos_products.promo_price_kip/promo_starts_at/promo_ends_at. ຮ້ານອອນລາຍ
 //   (promo.html) ແລະ ຖານຂໍ້ມູນ (ooi_guard_insert) ໃຊ້ລາຄາໂປຣຕາມໄລຍະເວລາທີ່ຕັ້ງ; ບໍ່ກະທົບລາຄາໃນ POS/ບິນ/Live.
-const APP_VERSION = 'v3.06';
+// v3.07 (Tar 2026-12-31, ຢາກໃຫ້ວັນເລີ່ມ/ສິ້ນສຸດໂປຣຕັ້ງຄ່າໄວ້ລ່ວງໜ້າ ບໍ່ຕ້ອງເລືອກທຸກເທື່ອ): ຄ່າເລີ່ມຕົ້ນ 31/12/2026 → 3/1/2027 (ຄ່າຄົງທີ່ PROMO_DEFAULT_START/END ຢູ່ຈຸດດຽວ ປ່ຽນໄດ້). ໃສ່ໃຫ້ອັດຕະໂນມັດໃນ (1) ປ໊ອບອັບຕັ້ງໂປຣຫຼາຍສິນຄ້າ (2) ຟອມສິນຄ້າ ເມື່ອສິນຄ້ານັ້ນຍັງບໍ່ມີໂປຣ; ສິນຄ້າທີ່ມີໂປຣຢູ່ແລ້ວສະແດງວັນທີ່ເກັບໄວ້ຕາມເດີມ; ແກ້ໄຂໄດ້ຕາມຕ້ອງການ. ຖ້າບໍ່ໃສ່ລາຄາໂປຣ ຈະບໍ່ບັນທຶກວັນທີ.
+const APP_VERSION = 'v3.07';
 const posEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // v2.65: ຕົ້ນທຶນ/ກຳໄລ ເຫັນໄດ້ສະເພາະ Owner ແລະ Manager
 const COST_ROLES = ['Owner','Manager'];
@@ -5856,7 +5857,9 @@ function promoCalc(p, pct, step){
 function openPromoBulk(){
   if (selectedStockIds.size === 0){ showToast('ກະລຸນາເລືອກສິນຄ້າກ່ອນ (ຕິກຫ້ອງຊ້າຍຂອງແຖວ)'); return; }
   document.getElementById('promoBulkInfo').textContent = `ເລືອກແລ້ວ ${selectedStockIds.size} ລາຍການ. ລາຄາໂປຣຄິດຈາກລາຄາຂາຍອອນລາຍ (ຖ້າບໍ່ມີໃຊ້ລາຄາ 1).`;
-  ['pb-percent','pb-start','pb-end'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('pb-percent').value = '';
+  document.getElementById('pb-start').value = PROMO_DEFAULT_START;
+  document.getElementById('pb-end').value = PROMO_DEFAULT_END;
   document.getElementById('pb-round').value = '1000';
   document.getElementById('promoBulkPreview').textContent = '';
   document.getElementById('promoBulkOverlay').classList.add('open');
@@ -5934,6 +5937,9 @@ function formatPriceInput(el){
 function parsePriceInput(id){
   return parseFloat(document.getElementById(id).value.replace(/,/g,'')) || 0;
 }
+// v3.07: ຄ່າເລີ່ມຕົ້ນວັນເລີ່ມ/ສິ້ນສຸດຂອງໂປຣ (YYYY-MM-DD) — ປ່ຽນບ່ອນນີ້ບ່ອນດຽວເມື່ອຕ້ອງການໄລຍະໃໝ່
+const PROMO_DEFAULT_START = '2026-12-31';
+const PROMO_DEFAULT_END = '2027-01-03';
 // v3.06: ເວລາລາວ (UTC+7) ↔ ວັນທີ YYYY-MM-DD ສຳລັບໂປຣໂມຊັນ
 function promoIsoToLaoDate(iso){
   if (!iso) return '';
@@ -5971,8 +5977,8 @@ async function openProductModal(id, focusFieldId){
     document.getElementById('pf-p3').value = p.p3 ? Number(p.p3).toLocaleString('en-US') : '';
     document.getElementById('pf-online-price').value = p.onlinePrice ? Number(p.onlinePrice).toLocaleString('en-US') : '';
     document.getElementById('pf-promo-price').value = p.promoPrice ? Number(p.promoPrice).toLocaleString('en-US') : '';
-    document.getElementById('pf-promo-start').value = promoIsoToLaoDate(p.promoStart);
-    document.getElementById('pf-promo-end').value = promoIsoToLaoDate(p.promoEnd);
+    document.getElementById('pf-promo-start').value = p.promoPrice ? promoIsoToLaoDate(p.promoStart) : PROMO_DEFAULT_START;
+    document.getElementById('pf-promo-end').value = p.promoPrice ? promoIsoToLaoDate(p.promoEnd) : PROMO_DEFAULT_END;
     document.getElementById('pf-cost-kip').value = !canSeeCost() ? '' : p.avgCost ? Number(p.avgCost).toLocaleString('en-US') : '';
     document.getElementById('pf-cost-baht').value = !canSeeCost() ? '' : p.costBaht ? Number(p.costBaht).toLocaleString('en-US') : '';
     document.getElementById('pf-lowstock').value = p.lowStockAlert ?? 10;
@@ -5985,6 +5991,8 @@ async function openProductModal(id, focusFieldId){
   } else {
     title.textContent = 'ເພີ່ມສິນຄ້າໃໝ່';
     ['pf-name','pf-barcode','pf-vendor','pf-zone','pf-p1','pf-p2','pf-p3','pf-online-price','pf-promo-price','pf-promo-start','pf-promo-end','pf-cost-kip','pf-cost-baht','pf-lowstock'].forEach(fid=>document.getElementById(fid).value='');
+    document.getElementById('pf-promo-start').value = PROMO_DEFAULT_START;
+    document.getElementById('pf-promo-end').value = PROMO_DEFAULT_END;
     document.getElementById('pf-cat').value = 'ອາຫານເສີມ';
     document.getElementById('pf-vat').classList.remove('on');
     document.getElementById('pf-show-online').classList.remove('on');
@@ -6093,8 +6101,8 @@ async function saveProduct(){
     price_3: parsePriceInput('pf-p3'),
     online_price_kip: document.getElementById('pf-online-price').value.trim() ? parsePriceInput('pf-online-price') : null,
     promo_price_kip: document.getElementById('pf-promo-price').value.trim() ? parsePriceInput('pf-promo-price') : null,
-    promo_starts_at: promoLaoDateToIso(document.getElementById('pf-promo-start').value, false),
-    promo_ends_at: promoLaoDateToIso(document.getElementById('pf-promo-end').value, true),
+    promo_starts_at: document.getElementById('pf-promo-price').value.trim() ? promoLaoDateToIso(document.getElementById('pf-promo-start').value, false) : null,
+    promo_ends_at: document.getElementById('pf-promo-price').value.trim() ? promoLaoDateToIso(document.getElementById('pf-promo-end').value, true) : null,
     cost_baht: parsePriceInput('pf-cost-baht'),
     avg_cost: parsePriceInput('pf-cost-kip'),
     low_stock_alert: parseInt(document.getElementById('pf-lowstock').value,10) || 10,
